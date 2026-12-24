@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="./style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>해피톡 자료 모음</title>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>상담 자료 모음</h1>
+    <p>수정/등록할게 있다면 말씀해주세요!!</p>
+  </header>
+
+  <section class="content-layout">
+
+    <!-- 검색창 -->
+    <section class="search-section">
+      <input type="text" id="searchInput" placeholder="제목과 내용으로 검색하세요...">
+    </section>
+
+    <!-- 왼쪽 영역 -->
+    <div class="left-column">
+
+      <section class="list-section">
+        <h2>검색 결과</h2>
+        <div id="dataList"></div>
+      </section>
+
+      <!-- 메모장 영역 -->
+      <section class="memo-section">
+
+        <div class="memo-section-header">
+          <h2>메모장</h2>
+          <button id="resetAllMemosButton" type="button">전체 초기화</button>
+        </div>
+
+        <div id="memoList" class="memo-grid">
+
+          <!-- 1. 상품별 가치판단 정리 -->
+          <div class="memo-item text-memo-item">
+            <h3 class="memo-title">1. 상품별 가치판단 정리</h3>
+            <textarea id="memo1" placeholder="가치판단 작성"></textarea>
+            <div class="memo-buttons">
+              <button data-action="memo-copy" data-id="memo1">복사</button>
+              <button data-action="memo-clear" data-id="memo1">초기화</button>
+            </div>
+          </div>
+
+          <!-- 2. 리모델링 표 -->
+          <div class="memo-item photo-memo-item">
+            <h3 class="memo-title">2. 리모델링 표</h3>
+            <div
+              id="memo2Photo"
+              class="photo-memo"
+              tabindex="0"
+              role="button"
+              aria-label="사진 붙여넣기 영역"
+            >
+              <span id="photoPlaceholder">리모델링 표</span>
+              <img id="memo2Image" alt="보관 중인 사진" hidden>
+            </div>
+
+            <div class="memo-buttons">
+              <button data-action="memo-copy" data-id="memo2">복사</button>
+              <button data-action="memo-clear" data-id="memo2">초기화</button>
+            </div>
+          </div>
+
+          <!-- 3. 상담 내용 정리 -->
+          <div class="memo-item text-memo-item">
+            <h3 class="memo-title">3. 상담 내용 정리</h3>
+            <textarea id="memo3" placeholder="상담 내용 정리"></textarea>
+            <div class="memo-buttons">
+              <button data-action="memo-copy" data-id="memo3">복사</button>
+              <button data-action="memo-clear" data-id="memo3">초기화</button>
+            </div>
+          </div>
+
+          <!-- 4. 최종 마무리 정리 -->
+          <div class="memo-item text-memo-item">
+            <h3 class="memo-title">4. 최종 마무리 정리</h3>
+            <textarea id="memo4" placeholder="최종 마무리 정리"></textarea>
+            <div class="memo-buttons">
+              <button data-action="memo-copy" data-id="memo4">복사</button>
+              <button data-action="memo-clear" data-id="memo4">초기화</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 오른쪽 영역 -->
+    <div class="right-column">
+
+      <aside class="notice-box">
+        <div class="notice-content">
+
+          <div class="notice-item">
+            <h3>1. 삼성화재</h3>
+            <p>- 갱신형 특약 있는 경우 전기납으로 표기되기도 함</p>
+            <p>- 전기납일 때 OO납 읽지 않고 20년납 기준으로 생각하기</p>
+          </div>
+
+          <div class="notice-item">
+            <h3>2. 한화생명, 우체국, 신한라이프-ING/오렌지</h3>
+            <p>- 갱신형 노란색 배경 표시 안 됨 주의!!</p>
+          </div>
+
+        </div>
+      </aside>
+
+      <aside class="sidebar-section">
+        <h2>자료 제목</h2>
+        <div id="titleList"></div>
+      </aside>
+
+    </div>
+
+  </section>
+</div>
+
+<!-- 자료 등록 및 수정 팝업 -->
+<div id="registerModal" class="modal-overlay">
+  <div class="modal-box">
+
+    <div class="modal-header">
+      <h2 id="modalTitle">자료 등록</h2>
+      <button id="closeModalButton" class="modal-close" type="button">×</button>
+    </div>
+
+    <input id="titleInput" type="text" placeholder="자료 제목">
+
+    <textarea id="contentInput" placeholder="자료 내용을 입력하세요."></textarea>
+
+    <div class="form-buttons">
+      <button id="saveButton" type="button">자료 등록</button>
+      <button id="cancelButton" type="button">취소</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 사진 미리보기 팝업 -->
+<div id="photoPreviewModal" class="photo-preview-overlay">
+  <button id="closePhotoPreview" class="photo-preview-close" type="button">×</button>
+  <img id="photoPreviewImage" alt="사진 크게 보기">
+</div>
+
+<script src="./script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,737 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 20px;
+  background: #f5f6fa;
+  font-family: Arial, sans-serif;
+  color: #252a34;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+header {
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-top: 0;
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: #858b98;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 5px;
+  margin-bottom: 18px;
+}
+
+/* 전체 콘텐츠 배치 */
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  grid-template-areas:
+    "search search"
+    "results notice"
+    "memos titles";
+  gap: 15px;
+  align-items: start;
+}
+
+/* 왼쪽·오른쪽 영역을 개별 배치 */
+.left-column,
+.right-column {
+  display: contents;
+}
+
+/* 검색창 */
+.search-section {
+  grid-area: search;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+#searchInput {
+  width: 100%;
+  height: 58px;
+  padding: 0 20px;
+  border: 2px solid #b1b1b1;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+  background: white;
+}
+
+#searchInput:focus,
+.modal-box input:focus,
+.modal-box textarea:focus {
+  border-color: #647cf4;
+}
+
+/* 검색 결과 */
+.list-section {
+  grid-area: results;
+  position: relative;
+  min-width: 0;
+  min-height: 165px;
+  height: auto;
+  background: white;
+  padding: 12px 25px 25px;
+  border-radius: 14px;
+}
+
+/* 주의사항 */
+.notice-box {
+  grid-area: notice;
+  width: 100%;
+  height: 165px;
+  min-height: 165px;
+  max-height: 165px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff9e8;
+  border: 1px solid #f1e3b7;
+  border-radius: 12px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.notice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  flex-shrink: 0;
+  margin: auto 0;
+  width: 100%;
+}
+
+.notice-item h3 {
+  font-size: 14px;
+  margin: 0 0 4px;
+  color: #554522;
+}
+
+.notice-item p {
+  font-size: 13px;
+  line-height: 1.35;
+  margin: 2px 0;
+  color: #6d6043;
+  overflow-wrap: anywhere;
+}
+
+/* 메모장 영역 */
+.memo-section {
+  grid-area: memos;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  padding: 12px 20px 25px;
+  border-radius: 14px;
+}
+
+/* 메모장 제목 + 전체 초기화 버튼 */
+.memo-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.memo-section-header h2 {
+  margin: 5px 0 0;
+}
+
+#resetAllMemosButton {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border: 1px solid #e2caca;
+  border-radius: 7px;
+  background: #fff5f5;
+  color: #a34d4d;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#resetAllMemosButton:hover {
+  background: #ffe8e8;
+  border-color: #d99b9b;
+  color: #8d3030;
+}
+
+/* 메모장 제목 */
+.memo-title {
+  font-size: 15px;
+  font-weight: bold;
+  margin: 0;
+  color: #252a34;
+}
+
+/* 메모장 세로 배열 */
+.memo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: stretch;
+}
+
+.memo-item {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 1~4번 메모장 공통 테두리 */
+.memo-item textarea,
+.photo-memo {
+  border: 1px solid #e1e4eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* 텍스트 메모장 */
+.memo-item textarea {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  height: 180px;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+}
+
+/* 사진 메모장 */
+.photo-memo-item {
+  width: 100%;
+  min-width: 0;
+}
+
+.photo-memo {
+  width: 100%;
+  height: 95px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  color: #9299a8;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+#photoPlaceholder {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+  align-self: flex-start;
+}
+
+/* 클릭 시 테두리 */
+.memo-item textarea:focus,
+.photo-memo:focus {
+  border-color: #647cf4;
+}
+
+/* 사진 */
+.photo-memo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.photo-memo img[hidden] {
+  display: none;
+}
+
+/* 메모장 버튼 */
+.memo-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.memo-buttons button {
+  padding: 7px 12px;
+  border: 1px solid #dfe3ed;
+  border-radius: 7px;
+  background: #f5f6fa;
+  color: #555;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.memo-buttons button:hover {
+  background: #e9edff;
+  border-color: #647cf4;
+  color: #4058d8;
+}
+
+.photo-memo-item .memo-buttons {
+  flex-direction: row;
+}
+
+.photo-memo-item .memo-buttons button {
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+/* 자료 제목 목록 */
+.sidebar-section {
+  grid-area: titles;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  padding: 12px 25px 25px;
+  border-radius: 14px;
+}
+
+#titleList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title-item {
+  width: 100%;
+  padding: 12px;
+  background: #f5f6fa;
+  border: 1px solid #e1e4eb;
+  border-radius: 8px;
+  text-align: left;
+  color: #444;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+  overflow-wrap: anywhere;
+}
+
+.title-item:hover {
+  background: #eef1ff;
+  border-color: #647cf4;
+}
+
+.title-item.active {
+  background: #e9edff;
+  border-color: #647cf4;
+  color: #4058d8;
+}
+
+.register-list-button {
+  width: 100%;
+  padding: 12px;
+  background: #647cf4;
+  border: 1px solid #647cf4;
+  border-radius: 8px;
+  text-align: center;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.register-list-button:hover {
+  background: #526be5;
+}
+
+.mobile-title-detail {
+  display: none;
+}
+
+/* 검색 결과 자료 */
+.data-item {
+  position: relative;
+  padding: 15px 0;
+  border-bottom: 1px solid #e9ebf1;
+}
+
+.data-item:last-child {
+  border-bottom: none;
+}
+
+.data-item h3 {
+  padding-right: 85px;
+}
+
+.data-content {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.copy-button {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  padding: 6px 12px;
+  border: 1px solid #dfe3ed;
+  border-radius: 7px;
+  background: #f5f6fa;
+  color: #555;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.copy-button:hover {
+  background: #e9edff;
+  border-color: #647cf4;
+  color: #4058d8;
+}
+
+.copy-button.copied {
+  background: #e9edff;
+  border-color: #647cf4;
+  color: #4058d8;
+}
+
+.item-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.item-buttons button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* 검색 결과 제목 및 닫기 버튼 */
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.result-header h2 {
+  margin-bottom: 18px;
+}
+
+.result-controls {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.result-controls button {
+  padding: 6px 11px;
+  border: 1px solid #dfe3ed;
+  border-radius: 7px;
+  background: #f5f6fa;
+  color: #555;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.result-controls button:hover {
+  background: #e9edff;
+  border-color: #647cf4;
+  color: #4058d8;
+}
+
+/* 등록 팝업 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+.modal-close {
+  border: none;
+  background: none;
+  color: #777;
+  font-size: 28px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-box input,
+.modal-box textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 12px;
+  border: 1px solid #e1e4eb;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+}
+
+.modal-box textarea {
+  height: 250px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.form-buttons button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#saveButton {
+  background: #647cf4;
+  color: white;
+}
+
+#cancelButton {
+  background: #e9ebf1;
+  color: #555;
+}
+
+/* 모바일 */
+@media (max-width: 700px) {
+  body {
+    padding: 25px 15px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+
+  .content-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "notice"
+      "search"
+      "results"
+      "memos"
+      "titles";
+    gap: 15px;
+  }
+
+  .left-column,
+  .right-column {
+    display: contents;
+  }
+
+  .list-section,
+  .memo-section,
+  .sidebar-section {
+    padding: 12px 18px 18px;
+  }
+
+  .search-section {
+    margin-bottom: 0;
+  }
+
+  .notice-box {
+    height: 165px;
+    min-height: 165px;
+    max-height: 165px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 9px 14px;
+  }
+
+  .memo-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .memo-item {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .memo-item textarea {
+    min-height: 180px;
+    height: 180px;
+  }
+
+  /* 두 번째 사진 메모장도 전체 너비 유지 */
+  .photo-memo-item {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .photo-memo {
+    width: 100%;
+    height: 95px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #photoPlaceholder {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .photo-memo-item .memo-buttons {
+    flex-direction: row;
+  }
+
+  .mobile-title-detail {
+    display: block;
+    position: relative;
+    padding: 18px 0 12px;
+    border-bottom: 1px solid #e9ebf1;
+  }
+
+  .mobile-title-detail .data-content {
+    padding-right: 0;
+    padding-top: 25px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-title-detail .copy-button {
+    top: 10px;
+    right: 0;
+  }
+
+  .modal-box {
+    padding: 20px;
+  }
+
+  .modal-box textarea {
+    height: 220px;
+  }
+}
+
+/* =================================
+   사진 미리보기 팝업
+================================= */
+
+.photo-preview-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.85);
+  padding: 60px 25px 25px;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-preview-overlay.show {
+  display: flex;
+}
+
+#photoPreviewImage {
+  display: block;
+  max-width: 95%;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.photo-preview-close {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-preview-close:hover {
+  color: #cbd3ff;
+}
+
+/* 사진 미리보기 모바일 */
+@media (max-width: 700px) {
+  .photo-preview-overlay {
+    padding: 55px 12px 15px;
+  }
+
+  #photoPreviewImage {
+    max-width: 100%;
+    max-height: 85vh;
+  }
+
+  .photo-preview-close {
+    top: 10px;
+    right: 15px;
+  }
+}
