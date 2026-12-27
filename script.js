@@ -6,7 +6,7 @@ const PHOTO_DB_NAME = "happyTalkMemoDB";
 const PHOTO_STORE_NAME = "photos";
 const PHOTO_KEY = "memo2Photo";
 
-// 기본 메모 내용
+// 3번 기본 내용
 const DEFAULT_MEMO3 = `☑️ 상담 내용 정리 ☑️
 
 🟦 [유지] 추천
@@ -40,6 +40,7 @@ const DEFAULT_MEMO3 = `☑️ 상담 내용 정리 ☑️
 
 ※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`;
 
+// 4번 기본 내용
 const DEFAULT_MEMO4 = `📌 안내드린 내용 정리드립니다!
 ━━━━━━━━━━━━━━
 ⚠️ 현재 상황 및 문제점
@@ -79,6 +80,7 @@ const photoPlaceholder = document.querySelector("#photoPlaceholder");
 
 const resetAllMemosButton = document.querySelector("#resetAllMemosButton");
 
+// 사진 미리보기 팝업 요소
 const photoPreviewModal = document.querySelector("#photoPreviewModal");
 const photoPreviewImage = document.querySelector("#photoPreviewImage");
 const closePhotoPreview = document.querySelector("#closePhotoPreview");
@@ -88,17 +90,64 @@ function isMobileView() {
   return window.matchMedia("(max-width: 700px)").matches;
 }
 
-// 기본 자료
+// 전체 자료
 const sampleData = [
   {
     id: "final-summary",
     title: "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
-    content: DEFAULT_MEMO3
+    content: `☑️ 상담 내용 정리 ☑️
+
+🟦 [유지] 추천
+
+- A 보험
+
+🟩 [조정 후 유지] 추천 메모 남기기
+
+- C 보험
+
+🟥 [해지] 추천
+
+- E 보험
+
+
+☑️ 보완이 필요한 보장 ☑️
+
+🔽 실손보험(갱신형)
+
+🔽 종합보험 (청년보험)
+
+1. 진단비 (암 5천 + 뇌혈관질환 2천 + 허혈성 심장질환 2천 + 확대심장 1천)
+
+2. 수술비 (질병/상해 + 1~5종 + 뇌, 심장 수술비)
+
+3. 3대 주요치료비 (암 / 2대(순환계) 주요치료비)
+
+4. 일상생활 배상책임
+
+🔽 운전자, 치아, 간병보험
+
+※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`
   },
   {
     id: "first-consult-final",
     title: "1차 상담 최종정리",
-    content: DEFAULT_MEMO4
+    content: `📌 안내드린 내용 정리드립니다!
+━━━━━━━━━━━━━━
+⚠️ 현재 상황 및 문제점
+
+✔️ 보험금 지급이 까다로운 CI 보장!
+✔️ 평생 납입하는 갱신형 보장!
+✔️ 만기(보장기간)가 짧은 보험!
+✔️ 보장 대비 과도한 보험료 부담!
+✔️ 3대 진단비, 수술비, 주요치료비 부재&부족!
+━━━━━━━━━━━━━━
+❗ 꼭 확인해주세요
+
+✔ 청년보험: 젊을 때 가입하면 더 저렴하게 준비 가능
+✔ 건강고지 할인형 보험: 건강상태에 따라 보험료 할인
+위 조건으로 비교견적 받아보시면 보험료 부담을 줄이실 수 있어요.
+
+바로 안내드려볼까요? 😊`
   },
   {
     id: "material-5",
@@ -239,12 +288,6 @@ function isSampleItem(item) {
   return sampleData.some(sample => sample.id === item.id);
 }
 
-// 최종정리 자료인지 확인
-function isFinalSummary(item) {
-  return item.id === "final-summary" ||
-    item.title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)";
-}
-
 // 빈 줄과 줄바꿈 유지
 function cleanContent(text) {
   return String(text)
@@ -254,26 +297,43 @@ function cleanContent(text) {
     .trim();
 }
 
+// 최종정리 자료인지 확인
+function isFinalSummary(item) {
+  return item.id === "final-summary" ||
+    item.title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)";
+}
+
 // 자료 불러오기
 let data = [];
 
 try {
   const savedData = localStorage.getItem(STORAGE_KEY);
-  data = savedData ? JSON.parse(savedData) : [...sampleData];
 
-  if (!Array.isArray(data)) {
+  if (savedData) {
+    data = JSON.parse(savedData);
+
+    if (!Array.isArray(data)) {
+      data = [...sampleData];
+    }
+  } else {
     data = [...sampleData];
   }
 
   sampleData.forEach(newItem => {
-    const existingItem = data.find(item =>
-      item.id === newItem.id ||
-      item.title === newItem.title ||
-      (newItem.id === "test-3" && item.title === "갱신형 특약")
+    const existingItem = data.find(
+      item =>
+        item.id === newItem.id ||
+        item.title === newItem.title ||
+        (
+          newItem.id === "test-3" &&
+          item.title === "갱신형 특약"
+        )
     );
 
     if (existingItem) {
-      Object.assign(existingItem, newItem);
+      existingItem.title = newItem.title;
+      existingItem.content = newItem.content;
+      existingItem.id = newItem.id;
     } else {
       data.push({ ...newItem });
     }
@@ -286,9 +346,9 @@ try {
 
   const sampleIds = sampleData.map(item => item.id);
 
-  const orderedSampleData = sampleData
-    .map(sample => data.find(item => item.id === sample.id))
-    .filter(Boolean);
+  const orderedSampleData = sampleData.map(sample => {
+    return data.find(item => item.id === sample.id);
+  }).filter(Boolean);
 
   const customData = data.filter(item => !sampleIds.includes(item.id));
 
@@ -329,8 +389,9 @@ async function savePhoto(dataUrl) {
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(PHOTO_STORE_NAME, "readwrite");
+    const store = transaction.objectStore(PHOTO_STORE_NAME);
 
-    transaction.objectStore(PHOTO_STORE_NAME).put(dataUrl, PHOTO_KEY);
+    store.put(dataUrl, PHOTO_KEY);
 
     transaction.oncomplete = () => {
       db.close();
@@ -355,10 +416,13 @@ async function loadPhoto() {
 
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
+
       transaction.oncomplete = () => db.close();
     });
 
-    if (savedPhoto) displayPhoto(savedPhoto);
+    if (savedPhoto) {
+      displayPhoto(savedPhoto);
+    }
 
   } catch (error) {
     console.error("사진을 불러오지 못했습니다.", error);
@@ -415,10 +479,17 @@ function fileToDataURL(file) {
 // 사진 붙여넣기
 photoArea.addEventListener("paste", async event => {
   const items = event.clipboardData?.items;
+
   if (!items) return;
 
-  const imageItem = [...items].find(item => item.type.startsWith("image/"));
-  const imageFile = imageItem?.getAsFile();
+  let imageFile = null;
+
+  for (const item of items) {
+    if (item.type.startsWith("image/")) {
+      imageFile = item.getAsFile();
+      break;
+    }
+  }
 
   if (!imageFile) {
     event.preventDefault();
@@ -430,6 +501,7 @@ photoArea.addEventListener("paste", async event => {
 
   try {
     const dataUrl = await fileToDataURL(imageFile);
+
     await savePhoto(dataUrl);
     displayPhoto(dataUrl);
 
@@ -444,15 +516,66 @@ photoArea.addEventListener("click", () => {
   if (!photoImage.hidden && photoImage.src) {
     photoPreviewImage.src = photoImage.src;
     photoPreviewModal.classList.add("show");
-  } else {
-    photoArea.focus();
+    return;
   }
+
+  photoArea.focus();
 });
 
-// 텍스트 메모장 높이 자동 조절
+// 메모장 높이 자동 조절
+// 입력 전 화면 위치를 저장하고 높이 조절 후 복원
 function resizeMemo(memo) {
+  const previousScrollX = window.scrollX;
+  const previousScrollY = window.scrollY;
+
+  // 브라우저의 자동 스크롤 위치 보정 방지
+  memo.style.overflowAnchor = "none";
+
   memo.style.height = "auto";
   memo.style.height = Math.max(180, memo.scrollHeight) + "px";
+
+  // 즉시 스크롤 위치 복원
+  window.scrollTo(previousScrollX, previousScrollY);
+
+  // 브라우저의 화면 위치 보정이 끝난 후 한 번 더 복원
+  requestAnimationFrame(() => {
+    window.scrollTo(previousScrollX, previousScrollY);
+  });
+}
+
+// 메모장 불러오기
+function loadMemos() {
+  let savedMemos = {};
+
+  try {
+    savedMemos = JSON.parse(
+      localStorage.getItem(MEMO_STORAGE_KEY) || "{}"
+    );
+
+    if (!savedMemos || typeof savedMemos !== "object") {
+      savedMemos = {};
+    }
+  } catch (error) {
+    savedMemos = {};
+  }
+
+  const memo1 = document.getElementById("memo1");
+  memo1.value = savedMemos.memo1 || "";
+  resizeMemo(memo1);
+
+  const memo3 = document.getElementById("memo3");
+  memo3.value = savedMemos.memo3?.trim()
+    ? savedMemos.memo3
+    : DEFAULT_MEMO3;
+  resizeMemo(memo3);
+
+  const memo4 = document.getElementById("memo4");
+  memo4.value = savedMemos.memo4?.trim()
+    ? savedMemos.memo4
+    : DEFAULT_MEMO4;
+  resizeMemo(memo4);
+
+  saveMemos();
 }
 
 // 메모장 저장
@@ -464,40 +587,6 @@ function saveMemos() {
   });
 
   localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(memos));
-}
-
-// 메모장 불러오기
-function loadMemos() {
-  let savedMemos = {};
-
-  try {
-    savedMemos = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || "{}");
-
-    if (!savedMemos || typeof savedMemos !== "object" || Array.isArray(savedMemos)) {
-      savedMemos = {};
-    }
-  } catch (error) {
-    savedMemos = {};
-  }
-
-  const defaults = {
-    memo1: "",
-    memo3: DEFAULT_MEMO3,
-    memo4: DEFAULT_MEMO4
-  };
-
-  Object.keys(defaults).forEach(id => {
-    const memo = document.getElementById(id);
-    const savedValue = savedMemos[id];
-
-    memo.value = typeof savedValue === "string" && savedValue.trim()
-      ? savedValue
-      : defaults[id];
-
-    resizeMemo(memo);
-  });
-
-  saveMemos();
 }
 
 // 메모장 입력 시 자동 저장 및 높이 조절
@@ -523,20 +612,20 @@ resetAllMemosButton.addEventListener("click", async () => {
   try {
     await deletePhoto();
 
+    const memo1 = document.getElementById("memo1");
+    memo1.value = "";
+    resizeMemo(memo1);
+
     clearPhotoDisplay();
     closePhotoPreviewModal();
 
-    const defaults = {
-      memo1: "",
-      memo3: DEFAULT_MEMO3,
-      memo4: DEFAULT_MEMO4
-    };
+    const memo3 = document.getElementById("memo3");
+    memo3.value = DEFAULT_MEMO3;
+    resizeMemo(memo3);
 
-    Object.entries(defaults).forEach(([id, value]) => {
-      const memo = document.getElementById(id);
-      memo.value = value;
-      resizeMemo(memo);
-    });
+    const memo4 = document.getElementById("memo4");
+    memo4.value = DEFAULT_MEMO4;
+    resizeMemo(memo4);
 
     saveMemos();
 
@@ -545,21 +634,6 @@ resetAllMemosButton.addEventListener("click", async () => {
     alert("전체 초기화에 실패했습니다. 다시 시도해 주세요.");
   }
 });
-
-// 복사 완료 표시 공통 함수
-function showCopySuccess(button, useClass = false) {
-  button.textContent = "복사 완료";
-
-  if (useClass) button.classList.add("copied");
-
-  setTimeout(() => {
-    if (!button.isConnected) return;
-
-    button.textContent = "복사";
-
-    if (useClass) button.classList.remove("copied");
-  }, 1500);
-}
 
 // 사진을 클립보드에 복사
 async function copyPhoto() {
@@ -581,7 +655,9 @@ async function copyPhoto() {
       : await convertImageToPNG(blob);
 
     await navigator.clipboard.write([
-      new ClipboardItem({ "image/png": pngBlob })
+      new ClipboardItem({
+        "image/png": pngBlob
+      })
     ]);
 
     return true;
@@ -605,7 +681,8 @@ function convertImageToPNG(blob) {
       canvas.width = image.naturalWidth;
       canvas.height = image.naturalHeight;
 
-      canvas.getContext("2d").drawImage(image, 0, 0);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
 
       canvas.toBlob(result => {
         URL.revokeObjectURL(objectUrl);
@@ -627,46 +704,29 @@ function convertImageToPNG(blob) {
   });
 }
 
-// 클립보드 텍스트 복사
-async function copyText(text) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const textarea = document.createElement("textarea");
-
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-
-      document.body.appendChild(textarea);
-      textarea.select();
-
-      const success = document.execCommand("copy");
-      textarea.remove();
-
-      if (!success) throw new Error("복사 실패");
-    }
-
-    return true;
-
-  } catch (error) {
-    alert("복사에 실패했습니다. 다시 시도해 주세요.");
-    return false;
-  }
-}
-
 // 메모장 버튼
 document.querySelector("#memoList").addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
-  const { id, action } = button.dataset;
+  const id = button.dataset.id;
+  const action = button.dataset.action;
 
   // 두 번째 메모장: 사진 전용
   if (id === "memo2") {
     if (action === "memo-copy") {
-      if (await copyPhoto()) showCopySuccess(button);
+      const success = await copyPhoto();
+
+      if (success) {
+        button.textContent = "복사 완료";
+
+        setTimeout(() => {
+          if (button.isConnected) {
+            button.textContent = "복사";
+          }
+        }, 1500);
+      }
+
       return;
     }
 
@@ -676,7 +736,9 @@ document.querySelector("#memoList").addEventListener("click", async event => {
         return;
       }
 
-      if (!confirm("보관 중인 사진을 초기화하시겠습니까?")) return;
+      if (!confirm("보관 중인 사진을 초기화하시겠습니까?")) {
+        return;
+      }
 
       try {
         await deletePhoto();
@@ -694,34 +756,50 @@ document.querySelector("#memoList").addEventListener("click", async event => {
   const memo = document.getElementById(id);
   if (!memo) return;
 
+  // 메모 복사
   if (action === "memo-copy") {
     if (!memo.value.trim()) {
       alert("복사할 내용이 없습니다.");
       return;
     }
 
-    if (await copyText(memo.value)) showCopySuccess(button);
-    return;
+    const success = await copyText(memo.value);
+
+    if (success) {
+      button.textContent = "복사 완료";
+
+      setTimeout(() => {
+        if (button.isConnected) {
+          button.textContent = "복사";
+        }
+      }, 1500);
+    }
   }
 
+  // 메모장 초기화
   if (action === "memo-clear") {
-    const defaultValues = {
-      memo1: "",
-      memo3: DEFAULT_MEMO3,
-      memo4: DEFAULT_MEMO4
-    };
-
     const message = id === "memo3" || id === "memo4"
       ? "기본 내용으로 초기화하시겠습니까?"
       : "이 메모장의 내용을 초기화하시겠습니까?";
 
-    if (!confirm(message)) return;
-
-    if (Object.hasOwn(defaultValues, id)) {
-      memo.value = defaultValues[id];
-      resizeMemo(memo);
-      saveMemos();
+    if (!confirm(message)) {
+      return;
     }
+
+    if (id === "memo1") {
+      memo.value = "";
+    }
+
+    if (id === "memo3") {
+      memo.value = DEFAULT_MEMO3;
+    }
+
+    if (id === "memo4") {
+      memo.value = DEFAULT_MEMO4;
+    }
+
+    resizeMemo(memo);
+    saveMemos();
   }
 });
 
@@ -758,28 +836,83 @@ function escapeRegExp(text) {
 // 검색어 강조
 function highlightText(text, keyword) {
   const safeText = escapeHTML(text);
+
   if (!keyword) return safeText;
 
-  const regex = new RegExp(`(${escapeRegExp(keyword)})`, "gi");
+  const regex = new RegExp(
+    `(${escapeRegExp(keyword)})`,
+    "gi"
+  );
+
   return safeText.replace(regex, "<mark>$1</mark>");
 }
 
-// 자료 복사 완료 표시
+// 클립보드 복사
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const success = document.execCommand("copy");
+
+      textarea.remove();
+
+      if (!success) {
+        throw new Error("복사 실패");
+      }
+    }
+
+    return true;
+
+  } catch (error) {
+    alert("복사에 실패했습니다. 다시 시도해 주세요.");
+    return false;
+  }
+}
+
+// 복사 완료 표시
 async function handleCopy(button, item) {
-  if (await copyText(item.content)) {
-    showCopySuccess(button, true);
+  const success = await copyText(item.content);
+
+  if (success) {
+    button.textContent = "복사 완료";
+    button.classList.add("copied");
+
+    setTimeout(() => {
+      if (button.isConnected) {
+        button.textContent = "복사";
+        button.classList.remove("copied");
+      }
+    }, 1500);
   }
 }
 
 // 팝업 열기
 function openModal(item = null) {
-  editingId = item?.id ?? null;
+  if (item) {
+    editingId = item.id;
+    titleInput.value = item.title;
+    contentInput.value = item.content;
 
-  titleInput.value = item?.title ?? "";
-  contentInput.value = item?.content ?? "";
+    modalTitle.textContent = "자료 수정";
+    saveButton.textContent = "수정 완료";
+  } else {
+    editingId = null;
+    titleInput.value = "";
+    contentInput.value = "";
 
-  modalTitle.textContent = item ? "자료 수정" : "자료 등록";
-  saveButton.textContent = item ? "수정 완료" : "자료 등록";
+    modalTitle.textContent = "자료 등록";
+    saveButton.textContent = "자료 등록";
+  }
 
   registerModal.classList.add("show");
   titleInput.focus();
@@ -795,6 +928,11 @@ function closeModal() {
   editingId = null;
 }
 
+// 등록 버튼
+function openRegisterModal() {
+  openModal();
+}
+
 // 자료 등록 및 수정
 saveButton.addEventListener("click", () => {
   const title = titleInput.value.trim();
@@ -806,10 +944,16 @@ saveButton.addEventListener("click", () => {
   }
 
   if (editingId !== null) {
-    const index = data.findIndex(item => item.id === editingId);
+    const index = data.findIndex(
+      item => item.id === editingId
+    );
 
     if (index !== -1) {
-      data[index] = { id: editingId, title, content };
+      data[index] = {
+        id: editingId,
+        title,
+        content
+      };
     }
 
     selectedId = editingId;
@@ -834,12 +978,17 @@ saveButton.addEventListener("click", () => {
   renderData();
 });
 
-// 팝업 닫기 이벤트
+// 취소 버튼
 cancelButton.addEventListener("click", closeModal);
+
+// 팝업 닫기 버튼
 closeModalButton.addEventListener("click", closeModal);
 
+// 팝업 바깥쪽 클릭 시 닫기
 registerModal.addEventListener("click", event => {
-  if (event.target === registerModal) closeModal();
+  if (event.target === registerModal) {
+    closeModal();
+  }
 });
 
 // 검색 점수 계산
@@ -848,8 +997,12 @@ function getScore(item, keyword) {
   const title = item.title.toLowerCase();
   const content = item.content.toLowerCase();
 
-  return (title.includes(search) ? 100 : 0) +
-    (content.includes(search) ? 10 : 0);
+  let score = 0;
+
+  if (title.includes(search)) score += 100;
+  if (content.includes(search)) score += 10;
+
+  return score;
 }
 
 // 복사 버튼 HTML
@@ -890,12 +1043,19 @@ function renderResults() {
   const keyword = searchInput.value.trim();
 
   if (!keyword) {
-    if (!selectedId || isMobileView()) {
+    if (!selectedId) {
       dataList.innerHTML = "";
       return;
     }
 
-    const selectedItem = data.find(item => item.id === selectedId);
+    if (isMobileView()) {
+      dataList.innerHTML = "";
+      return;
+    }
+
+    const selectedItem = data.find(
+      item => item.id === selectedId
+    );
 
     if (!selectedItem) {
       dataList.innerHTML = "";
@@ -914,18 +1074,21 @@ function renderResults() {
     return;
   }
 
-  const results = data
+  let results = data
     .map((item, index) => ({
       ...item,
       originalIndex: index,
       score: getScore(item, keyword)
     }))
-    .filter(item => !isFinalSummary(item) && item.score > 0)
-    .sort((a, b) =>
-      b.score - a.score || a.originalIndex - b.originalIndex
-    );
+    .filter(item => !isFinalSummary(item))
+    .filter(item => item.score > 0);
 
-  if (!results.length) {
+  results.sort((a, b) =>
+    b.score - a.score ||
+    a.originalIndex - b.originalIndex
+  );
+
+  if (results.length === 0) {
     dataList.innerHTML = `
       <p style="text-align:center; color:#999; margin:0; padding:0;">
         검색 결과가 없습니다.
@@ -986,15 +1149,22 @@ function renderTitles() {
 // 오른쪽 제목 클릭
 titleList.addEventListener("click", event => {
   if (event.target.closest("#openRegisterButton")) {
-    openModal();
+    openRegisterModal();
     return;
   }
 
-  const copyButton = event.target.closest('button[data-action="copy"]');
+  const copyButton = event.target.closest(
+    'button[data-action="copy"]'
+  );
 
   if (copyButton) {
-    const item = data.find(item => item.id === copyButton.dataset.id);
-    if (item) handleCopy(copyButton, item);
+    const id = copyButton.dataset.id;
+    const item = data.find(item => item.id === id);
+
+    if (item) {
+      handleCopy(copyButton, item);
+    }
+
     return;
   }
 
@@ -1009,6 +1179,7 @@ titleList.addEventListener("click", event => {
   if (!button) return;
 
   const id = button.dataset.id;
+
   const item = data.find(item => item.id === id);
   if (!item) return;
 
@@ -1017,7 +1188,10 @@ titleList.addEventListener("click", event => {
     searchInput.value = "";
     resultsClosed = false;
 
-    renderData();
+    dataList.innerHTML = "";
+
+    renderTitles();
+    renderResults();
     return;
   }
 
@@ -1037,9 +1211,10 @@ searchInput.addEventListener("input", () => {
 
 // 수정 및 삭제 공통 처리
 function handleItemAction(button) {
-  const { id, action } = button.dataset;
-  const item = data.find(item => item.id === id);
+  const id = button.dataset.id;
+  const action = button.dataset.action;
 
+  const item = data.find(item => item.id === id);
   if (!item) return;
 
   if (action === "edit") {
@@ -1057,8 +1232,13 @@ function handleItemAction(button) {
 
     data = data.filter(item => item.id !== id);
 
-    if (editingId === id) closeModal();
-    if (selectedId === id) selectedId = null;
+    if (editingId === id) {
+      closeModal();
+    }
+
+    if (selectedId === id) {
+      selectedId = null;
+    }
 
     saveData();
     renderData();
@@ -1070,10 +1250,17 @@ dataList.addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
-  if (button.dataset.action === "copy") {
-    const item = data.find(item => item.id === button.dataset.id);
+  const action = button.dataset.action;
 
-    if (item) await handleCopy(button, item);
+  if (action === "copy") {
+    const item = data.find(
+      item => item.id === button.dataset.id
+    );
+
+    if (item) {
+      await handleCopy(button, item);
+    }
+
     return;
   }
 
@@ -1083,6 +1270,7 @@ dataList.addEventListener("click", async event => {
 // 검색 결과 닫기 버튼 생성
 function createResultControls() {
   const resultHeader = document.querySelector(".list-section h2");
+
   if (!resultHeader) return;
 
   const headerContainer = document.createElement("div");
@@ -1090,15 +1278,18 @@ function createResultControls() {
 
   const controls = document.createElement("div");
   controls.className = "result-controls";
+
   controls.innerHTML = `
     <button type="button" id="closeResultsButton">닫기</button>
   `;
 
   resultHeader.parentNode.insertBefore(headerContainer, resultHeader);
-  headerContainer.append(resultHeader, controls);
+  headerContainer.appendChild(resultHeader);
+  headerContainer.appendChild(controls);
 
   document.querySelector("#closeResultsButton").addEventListener("click", () => {
     resultsClosed = true;
+
     searchInput.value = "";
     dataList.innerHTML = "";
 
@@ -1108,15 +1299,17 @@ function createResultControls() {
   });
 }
 
+// 화면 크기 변경 시 PC/반응형 표시 전환
+window.matchMedia("(max-width: 700px)")
+  .addEventListener("change", () => {
+    renderData();
+  });
+
 // 전체 화면 갱신
 function renderData() {
   renderResults();
   renderTitles();
 }
-
-// 화면 크기 변경 시 PC/반응형 표시 전환
-window.matchMedia("(max-width: 700px)")
-  .addEventListener("change", renderData);
 
 // 사진 미리보기 닫기
 function closePhotoPreviewModal() {
@@ -1124,8 +1317,10 @@ function closePhotoPreviewModal() {
   photoPreviewImage.removeAttribute("src");
 }
 
+// X 버튼 클릭 시 닫기
 closePhotoPreview.addEventListener("click", closePhotoPreviewModal);
 
+// 사진 바깥 배경 클릭 시 닫기
 photoPreviewModal.addEventListener("click", event => {
   if (event.target === photoPreviewModal) {
     closePhotoPreviewModal();
@@ -1134,12 +1329,12 @@ photoPreviewModal.addEventListener("click", event => {
 
 // ESC 키로 팝업 닫기
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape") return;
-
-  if (photoPreviewModal.classList.contains("show")) {
-    closePhotoPreviewModal();
-  } else {
-    closeModal();
+  if (event.key === "Escape") {
+    if (photoPreviewModal.classList.contains("show")) {
+      closePhotoPreviewModal();
+    } else {
+      closeModal();
+    }
   }
 });
 
