@@ -42,19 +42,31 @@ h2 {
 /* 전체 콘텐츠 배치 */
 .content-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   grid-template-areas:
     "search search"
-    "results notice"
-    "memos titles";
-  gap: 15px;
+    "left right";
+  column-gap: 20px;
+  row-gap: 15px;
   align-items: start;
 }
 
-/* 왼쪽·오른쪽 영역을 개별 배치 */
+/* 왼쪽·오른쪽 영역 독립 배치 */
 .left-column,
 .right-column {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  align-self: start;
+}
+
+.left-column {
+  grid-area: left;
+}
+
+.right-column {
+  grid-area: right;
 }
 
 /* 검색창 */
@@ -407,12 +419,7 @@ h2 {
   transition: 0.2s;
 }
 
-.copy-button:hover {
-  background: #e9edff;
-  border-color: #647cf4;
-  color: #4058d8;
-}
-
+.copy-button:hover,
 .copy-button.copied {
   background: #e9edff;
   border-color: #647cf4;
