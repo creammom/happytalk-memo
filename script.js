@@ -93,69 +93,6 @@ function isMobileView() {
 // 전체 자료
 const sampleData = [
   {
-    id: "final-summary",
-    title: "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
-    content: `☑️ 상담 내용 정리 ☑️
-
-🟦 [유지] 추천
-
-- A 보험
-
-🟩 [조정 후 유지] 추천 메모 남기기
-
-- C 보험
-
-🟥 [해지] 추천
-
-- E 보험
-
-
-☑️ 보완이 필요한 보장 ☑️
-
-🔽 실손보험(갱신형)
-
-🔽 종합보험 (청년보험)
-
-1. 진단비 (암 5천 + 뇌혈관질환 2천 + 허혈성 심장질환 2천 + 확대심장 1천)
-
-2. 수술비 (질병/상해 + 1~5종 + 뇌, 심장 수술비)
-
-3. 3대 주요치료비 (암 / 2대(순환계) 주요치료비)
-
-4. 일상생활 배상책임
-
-🔽 운전자, 치아, 간병보험
-
-※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`
-  },
-  {
-    id: "first-consult-final",
-    title: "1차 상담 최종정리",
-    content: `📌 안내드린 내용 정리드립니다!
-━━━━━━━━━━━━━━
-⚠️ 현재 상황 및 문제점
-
-✔️ 보험금 지급이 까다로운 CI 보장!
-✔️ 평생 납입하는 갱신형 보장!
-✔️ 만기(보장기간)가 짧은 보험!
-✔️ 보장 대비 과도한 보험료 부담!
-✔️ 3대 진단비, 수술비, 주요치료비 부재&부족!
-━━━━━━━━━━━━━━
-❗ 꼭 확인해주세요
-
-✔ 청년보험: 젊을 때 가입하면 더 저렴하게 준비 가능
-✔ 건강고지 할인형 보험: 건강상태에 따라 보험료 할인
-위 조건으로 비교견적 받아보시면 보험료 부담을 줄이실 수 있어요.
-
-바로 안내드려볼까요? 😊`
-  },
-  {
-    id: "material-5",
-    title: "실손",
-    content: `실손은 고객님께서 지출하신 병원비에서 본인부담분을 제외하고 돌려받는 가장 넓은 범위를 보장하는 보장입니다.
-전 보험사 갱신형인 점 인지해주시고 꼭 유지 부탁드립니다.`
-  },
-  {
     id: "test-1",
     title: "CI보장",
     content: `해당 보험은 건강 목적으로 가입하신 종합보험입니다.
@@ -239,7 +176,7 @@ CI보장은
 추가 보험료 납입 없이도 보장받길 원하신다면 유지 추천드립니다.
 단, 환급금은 추가 보험료의 재원으로 사용 가능하신 점 꼭 참고해주세요!`
   },
-    {
+  {
     id: "add-1",
     title: "납입완료 보험(손보)",
     content: `이미 납입을 완료하셨네요.
@@ -326,6 +263,8 @@ try {
     data = [...sampleData];
   }
 
+  // 기본 자료를 새로 추가하되,
+  // 기존 자료의 제목과 내용은 덮어쓰지 않음
   sampleData.forEach(newItem => {
     const existingItem = data.find(
       item =>
@@ -338,10 +277,11 @@ try {
     );
 
     if (existingItem) {
-      existingItem.title = newItem.title;
-      existingItem.content = newItem.content;
+      // 기존 자료의 ID만 최신 ID로 맞춤
+      // 사용자가 수정한 제목과 내용은 그대로 유지
       existingItem.id = newItem.id;
     } else {
+      // 새로 추가된 기본 자료만 등록
       data.push({ ...newItem });
     }
   });
@@ -351,12 +291,14 @@ try {
     content: cleanContent(item.content || "")
   }));
 
+  // 기본 자료 순서 유지
   const sampleIds = sampleData.map(item => item.id);
 
   const orderedSampleData = sampleData.map(sample => {
     return data.find(item => item.id === sample.id);
   }).filter(Boolean);
 
+  // 직접 등록한 자료는 기본 자료 뒤에 배치
   const customData = data.filter(item => !sampleIds.includes(item.id));
 
   data = [...orderedSampleData, ...customData];
@@ -535,16 +477,13 @@ function resizeMemo(memo) {
   const previousScrollX = window.scrollX;
   const previousScrollY = window.scrollY;
 
-  // 브라우저의 자동 스크롤 위치 보정 방지
   memo.style.overflowAnchor = "none";
 
   memo.style.height = "auto";
   memo.style.height = Math.max(180, memo.scrollHeight) + "px";
 
-  // 즉시 스크롤 위치 복원
   window.scrollTo(previousScrollX, previousScrollY);
 
-  // 브라우저의 화면 위치 보정이 끝난 후 한 번 더 복원
   requestAnimationFrame(() => {
     window.scrollTo(previousScrollX, previousScrollY);
   });
@@ -719,7 +658,6 @@ document.querySelector("#memoList").addEventListener("click", async event => {
   const id = button.dataset.id;
   const action = button.dataset.action;
 
-  // 두 번째 메모장: 사진 전용
   if (id === "memo2") {
     if (action === "memo-copy") {
       const success = await copyPhoto();
@@ -759,11 +697,9 @@ document.querySelector("#memoList").addEventListener("click", async event => {
     }
   }
 
-  // 나머지 텍스트 메모장
   const memo = document.getElementById(id);
   if (!memo) return;
 
-  // 메모 복사
   if (action === "memo-copy") {
     if (!memo.value.trim()) {
       alert("복사할 내용이 없습니다.");
@@ -783,7 +719,6 @@ document.querySelector("#memoList").addEventListener("click", async event => {
     }
   }
 
-  // 메모장 초기화
   if (action === "memo-clear") {
     const message = id === "memo3" || id === "memo4"
       ? "기본 내용으로 초기화하시겠습니까?"
