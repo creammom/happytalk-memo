@@ -92,6 +92,12 @@ function isMobileView() {
 
 // 전체 자료
 const sampleData = [
+      {
+    id: "material-silson",
+    title: "실손",
+    content: `실손은 고객님께서 지출하신 병원비에서 본인부담분을 제외하고 돌려받는 가장 넓은 범위를 보장하는 보장입니다.
+전 보험사 갱신형인 점 인지해주시고 꼭 유지 부탁드립니다.`
+  },
   {
     id: "test-1",
     title: "CI보장",
